@@ -224,5 +224,8 @@ async function init() {
     $app.innerHTML = '<main class="shell"><h1>بارگذاری برنامه ممکن نشد</h1><p>لطفاً اتصال اولیه به اینترنت و وجود فایل‌های برنامه را بررسی کنید و صفحه را دوباره باز کنید.</p><p class="small">'+esc(error.message)+'</p></main>';
   }
 }
-if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {};
+if ('speechSynthesis' in window) {
+  refreshSpeechVoices();
+  window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+}
 init();
