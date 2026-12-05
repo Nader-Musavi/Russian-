@@ -47,18 +47,44 @@ function toast(message) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => el.remove(), 3800);
 }
+function refreshSpeechVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  return window.speechSynthesis.getVoices() || [];
+}
+
 function speakRussian(text, rate=0.92) {
   if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-    toast('این مرورگر قابلیت تبدیل متن به گفتار را ندارد.'); return;
+    toast('این مرورگر قابلیت تبدیل متن به گفتار را ندارد.');
+    return;
   }
-  window.speechSynthesis.cancel();
+
+  const synth = window.speechSynthesis;
+  const voices = refreshSpeechVoices();
+
+  const voice = voices.find(v =>
+    v.lang && v.lang.toLowerCase().replace('_','-').startsWith('ru')
+  );
+
+  synth.cancel();
+
   const utter = new SpeechSynthesisUtterance(String(text));
-  utter.lang = 'ru-RU'; utter.rate = rate;
-  const voices = window.speechSynthesis.getVoices();
-  const voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ru'));
+  utter.lang = 'ru-RU';
+  utter.rate = rate;
+  utter.pitch = 1;
+
   if (voice) utter.voice = voice;
-  utter.onerror = () => toast('صدای روسی در دستگاه یا مرورگر در دسترس نیست. تنظیمات گفتار گوشی را بررسی کنید.');
-  window.speechSynthesis.speak(utter);
+
+  utter.onerror = (event) => {
+    toast('پخش صدا انجام نشد. صدای روسی دستگاه را بررسی کنید. ' +
+      (event.error || ''));
+  };
+
+  try {
+    synth.resume();
+    synth.speak(utter);
+  } catch (error) {
+    toast('مرورگر نتوانست صدا را پخش کند.');
+  }
 }
 function shell(content) {
   $app.innerHTML = '<main class="shell"><header class="top"><div class="brand">آموزش زبان روسی</div><div class="version">نسخه '+APP_VERSION+'</div></header>'+content+'<div class="footer">آموزش تعاملی زبان روسی · پیشرفت روی همین دستگاه ذخیره می‌شود</div></main>';
