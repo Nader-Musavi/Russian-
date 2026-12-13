@@ -52,7 +52,8 @@ function refreshSpeechVoices() {
   return window.speechSynthesis.getVoices() || [];
 }
 
-function speakRussian(text, rate=0.92) {
+
+function speakRussian(text, rate=0.80) {
   if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
     toast('این مرورگر قابلیت تبدیل متن به گفتار را ندارد.');
     return;
@@ -67,25 +68,56 @@ function speakRussian(text, rate=0.92) {
 
   synth.cancel();
 
-  const utter = new SpeechSynthesisUtterance(String(text));
-  utter.lang = 'ru-RU';
-  utter.rate = rate;
-  utter.pitch = 1;
+  // تقسیم متن به کلمات و نشانه‌های نگارشی
+  const parts = String(text).match(/[^,.!?;:]+[,.!?;:]?/g) || [];
 
-  if (voice) utter.voice = voice;
+  let index = 0;
 
-  utter.onerror = (event) => {
-    toast('پخش صدا انجام نشد. صدای روسی دستگاه را بررسی کنید. ' +
-      (event.error || ''));
-  };
+  function speakNext() {
+    if (index >= parts.length) return;
+
+    const part = parts[index].trim();
+    index++;
+
+    if (!part) {
+      speakNext();
+      return;
+    }
+
+    const utter = new SpeechSynthesisUtterance(part);
+    utter.lang = 'ru-RU';
+    utter.rate = rate;
+    utter.pitch = 1;
+
+    if (voice) utter.voice = voice;
+
+    utter.onend = () => {
+      const punctuation = part.slice(-1);
+
+      let pause = 150;
+
+      if (punctuation === ',') pause = 350;
+      if ('.!?'.includes(punctuation)) pause = 600;
+      if (punctuation === ';' || punctuation === ':') pause = 450;
+
+      setTimeout(speakNext, pause);
+    };
+
+    utter.onerror = (event) => {
+      toast('پخش صدا انجام نشد. ' + (event.error || ''));
+    };
+
+    synth.speak(utter);
+  }
 
   try {
     synth.resume();
-    synth.speak(utter);
+    speakNext();
   } catch (error) {
     toast('مرورگر نتوانست صدا را پخش کند.');
   }
 }
+
 function shell(content) {
   $app.innerHTML = '<main class="shell"><header class="top"><div class="brand">آموزش زبان روسی</div><div class="version">نسخه '+APP_VERSION+'</div></header>'+content+'<div class="footer">آموزش تعاملی زبان روسی · پیشرفت روی همین دستگاه ذخیره می‌شود</div></main>';
 }
