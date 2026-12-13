@@ -189,8 +189,8 @@ function renderCard() {
           <div class="russian-text" dir="ltr" lang="ru">${esc(c.ru)}</div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
             <div class="audio-controls" onclick="event.stopPropagation()">
-              <button class="sound" onclick="speakRussian('${esc(tts)}',0.92)" aria-label="پخش تلفظ عادی" title="پخش عادی">🔊</button>
-              <button class="sound slow" onclick="speakRussian('${esc(tts)}',0.58)" aria-label="پخش آهسته" title="پخش آهسته">🐢</button>
+              <button class="sound" onclick="speakRussian('${esc(tts)}',0.80)" aria-label="پخش تلفظ عادی" title="پخش عادی">🔊</button>
+              <button class="sound slow" onclick="speakRussian('${esc(tts)}',0.40)" aria-label="پخش آهسته" title="پخش آهسته">🐢</button>
             </div>
             <div class="flip-hint">برای دیدن تلفظ و معنی، روی کارت بزنید</div>
           </div>
@@ -204,7 +204,7 @@ function renderCard() {
         </div>
       </div>
     </div>
-    <div class="btn-row"><button class="btn secondary" onclick="speakRussian('${esc(tts)}',0.92)">🔊 شنیدن دوباره</button><button class="btn" onclick="nextCard()">${cardIndex===currentCards.length-1?'پایان بخش ✓':'کارت بعدی ←'}</button></div>
+    <div class="btn-row"><button class="btn secondary" onclick="speakRussian('${esc(tts)}',0.80)">🔊 شنیدن دوباره</button><button class="btn" onclick="nextCard()">${cardIndex===currentCards.length-1?'پایان بخش ✓':'کارت بعدی ←'}</button></div>
     <div class="btn-row"><button class="btn ghost" onclick="prevCard()" ${cardIndex===0?'disabled':''}>→ قبلی</button><button class="btn ghost" onclick="toggleFlip()">↻ چرخش کارت</button></div>`);
 }
 function toggleFlip() {
